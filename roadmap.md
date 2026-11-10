@@ -8,9 +8,18 @@ Planned work before 1.0. Decisions behind it are in `docs/adr/`; terms are in `G
 - Players supply Game files from their own copy; the repo never contains or distributes them.
 - Faithful phase first (720p, 30 fps, same menus), then an Enhancement phase (higher resolutions, widescreen UI, unlocked frame rate, remappable controls).
 - Online play disabled ([ADR-0002](docs/adr/0002-no-online-play.md)); Local multiplayer kept.
+- Static recompilation with ReXGlue 0.10.1, build setup copied from skate-recomp ([ADR-0003](docs/adr/0003-static-recompilation-with-rexglue.md)).
+- Reference: the Source build in Xenia Canary; the PS3 release in RPCS3 as a secondary check.
+- Controls: gamepads first, enough controllers for the original's Local multiplayer; fixed keyboard preset; remapping in the Enhancement phase.
 - Windows x64 first; Linux / Steam Deck later if cheap.
 - Repo stays private until the game is playable. Any public release is source only; no built binaries without the maintainer's OK each time.
 
 ## Milestones
 
-TBD (planning in progress).
+- **M0** - Tooling: build setup, CI, and unpacking the player's XBLA package into Game files outside the repo.
+- **M1** - Recompiled code builds.
+- **M2** - Boots to the title screen.
+- **M3** - A game reaches kickoff.
+- **M4** - A full game plays through and is stable, including Local multiplayer.
+- **M5** - Native renderer (optional: only if ReXGlue's GPU backend falls short).
+- **M6** - Enhancement phase PC options, leading to 1.0.
