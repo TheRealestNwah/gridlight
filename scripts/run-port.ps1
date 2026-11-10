@@ -1,0 +1,51 @@
+[CmdletBinding()]
+param(
+    [switch]$Wait,
+    [switch]$Keyboard,
+    [ValidateSet('rov', 'rtv')]
+    [string]$RenderTargetPath = 'rov'
+)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$port = Join-Path $repoRoot 'build/port/maddenport.exe'
+if (-not (Test-Path -LiteralPath $port)) {
+    throw 'Build the Port with scripts/build-port.ps1 first.'
+}
+$config = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'local.json') | ConvertFrom-Json
+$game = (Get-Item -LiteralPath $config.madden.extracted).FullName
+if (-not (Test-Path -LiteralPath (Join-Path $game 'default.xex'))) {
+    throw 'Run scripts/extract-xbla.ps1 before launching the Port.'
+}
+
+$boot = (New-Item -ItemType Directory -Path (Join-Path $repoRoot 'build/boot') -Force).FullName
+$log = Join-Path $boot ('boot-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '.log')
+$portArguments = @(
+    '--game_data_root', "`"$game`"",
+    '--user_data_root', "`"$boot\user`"",
+    '--update_data_root', "`"$boot\updates`"",
+    '--cache_root', "`"$boot\cache`"",
+    "--render_target_path_d3d12=$RenderTargetPath",
+    '--log_file', "`"$log`"",
+    '--log_level', 'debug',
+    '--log_flush_interval', '1'
+)
+if ($Keyboard) {
+    # Menu navigation only; football controls are mapped at M3.
+    $portArguments += @(
+        '--mnk_mode=true',
+        '--keybind_a=Space',
+        '--keybind_b=Backspace',
+        '--keybind_dpad_up=Up',
+        '--keybind_dpad_down=Down',
+        '--keybind_dpad_left=Left',
+        '--keybind_dpad_right=Right'
+    )
+}
+Write-Host "Boot log is $log."
+$process = Start-Process -FilePath $port -WorkingDirectory (Split-Path -Parent $port) `
+    -ArgumentList $portArguments -PassThru -Wait:$Wait
+if ($Wait -and $process.ExitCode -ne 0) {
+    throw "The Port exited with code $($process.ExitCode). See $log."
+}
+Write-Host "Port process ID is $($process.Id)."
