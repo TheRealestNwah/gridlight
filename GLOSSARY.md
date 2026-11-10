@@ -34,6 +34,10 @@ _Avoid_: v1, vanilla
 The later phase that adds PC-only improvements on top of a working Faithful phase, such as higher resolutions or unlocked frame rate.
 _Avoid_: mods, extras
 
+**Recompiled code**:
+The C++ generated from the Source build's executable. Treated like Game files: never committed.
+_Avoid_: generated sources, decomp
+
 **Reference**:
 The Source build running in Xenia Canary, used to check how the port should look and behave. The PS3 release running in RPCS3 is a secondary reference only.
 _Avoid_: emulator copy, original
