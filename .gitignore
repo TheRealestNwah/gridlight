@@ -1,0 +1,17 @@
+# Original game files (never commit)
+*.iso
+*.xex
+*.pkg
+assets/original/
+
+# Build output
+build/
+out/
+bin/
+obj/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
