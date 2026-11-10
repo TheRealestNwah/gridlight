@@ -1,14 +1,22 @@
-# Original game files (never commit)
+# Original game files and anything derived from them (never commit)
 *.iso
 *.xex
+*.xexp
 *.pkg
+*.god
+*.stfs
 assets/original/
+extracted/
+generated/
+.inspection/
+local.json
 
-# Build output
+# Build output, including Generated code under build/recomp/
 build/
 out/
 bin/
 obj/
+__pycache__/
 
 # OS / editor
 .DS_Store

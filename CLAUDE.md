@@ -1,33 +1,88 @@
 # Madden NFL Arcade PC Port
 
-A PC port of Madden NFL Arcade.
+A native PC port of the Xbox 360 (XBLA) Madden NFL Arcade, built by static recompilation with the ReXGlue SDK. Codex reads this file too (through `AGENTS.md`), so it holds the rules for every agent.
+
+- `README.md`: the pitch.
+- `roadmap.md`: milestones M0–M6 to 1.0. Keep it current as work lands.
+- `GLOSSARY.md`: the project's vocabulary. Use its terms.
+- `docs/adr/`: decisions (Xbox 360 build, no Online play, ReXGlue, Recompiled code never committed).
 
 ## Status
 
-Project just created — no code yet. Fill in the sections below as the toolchain and layout are chosen.
-
-## Build
-
-TBD
-
-## Test
-
-TBD
-
-## Lint / typecheck
-
-TBD
+M0 (tooling) is in place: the Windows toolchain scripts, the XBLA package unpacker, and CI that builds the Host without Game files. M1 (Recompiled code builds) waits on the user's own Source build being set in `local.json`.
 
 ## Layout
 
-- `CLAUDE.md` — this file (agent instructions; `AGENTS.md` points here)
-- `README.md` — project overview
-- `docs/agents/` — config read by the Matt Pocock engineering skills (issue tracker, triage labels, domain docs)
+- `scripts/setup.ps1`: installs LLVM/Clang, CMake, Ninja and the VS 2022 C++ tools with Windows SDK 26100, then creates `local.json`.
+- `scripts/setup-sdk.ps1`: downloads ReXGlue SDK 0.10.1 into `build/tools/` and checks its SHA-256 and license.
+- `scripts/enter-toolchain.ps1`: loads the VS developer shell and LLVM/CMake PATH.
+- `scripts/extract-xbla.ps1`: unpacks the configured package with `tools/stfs.py` into a staging folder, then promotes it.
+- `scripts/build-port.ps1`: builds the Host and, with the package configured, runs codegen and builds the Port.
+- `scripts/build-tools.ps1`: builds the headless XEX inspector.
+- `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
+- `src/`: Host app (`madden_app.cpp`) and the boot import audit.
+- `config/madden.toml`: ReXGlue analysis hints, empty until M1.
+- `tools/stfs.py`: STFS (CON/LIVE/PIRS) reader with `info` and `extract`. `tools/test_stfs.py` tests it with synthetic packages.
+- `tools/inspect_xex.cpp`: headless XEX inspector.
+- `local.json.example`: template for the paths to your own package and extraction folder.
+- `.github/workflows/ci.yml`: Markdown lint, a guard against tracked Game files, PowerShell parse checks, the Python tests and a Host-only build.
+- `docs/agents/`: config read by the Matt Pocock engineering skills.
+
+## Build
+
+On x64 Windows 11 with WinGet, Git and Python 3.13, from the repository root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+```
+
+Edit `local.json`: set `madden.package` to your XBLA package file (a 40-hex-character file name from the console's `Content\0000000000000000\<title ID>\000D0000\` folder) and `madden.extracted` to a folder outside the checkout. Then:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\extract-xbla.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-port.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-port.ps1
+```
+
+Without Game files, build only the Host and tools:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-port.ps1 -HostOnly
+```
+
+## Lint and tests
+
+```bash
+npx markdownlint-cli2 "**/*.md" "#build/**"
+python -B -m unittest discover -s tools -p 'test_*.py'
+```
+
+## Game files (most important rule)
+
+- **Never commit Game files or Recompiled code** (see `GLOSSARY.md`, ADR-0004): packages, XEX, title updates, extracted assets, generated C++, screenshots or videos of the game. CI rejects common game-file names, but the rule is broader than the guard.
+- The user supplies their own copy. Extract outside the repo, and write other generated output outside the repo or into gitignored `build/`.
+- Never download game files: no title updates, dumps or other people's XEXs. If a title update turns out to be needed, stop and ask the user.
+
+## Code sources and licenses
+
+- Our code is MIT. ReXGlue SDK (BSD-style, derived from Xenia) and XenonRecomp (MIT) are fine to depend on, with their notices kept.
+- Scripts and Host code were adapted from the user's own MIT-licensed skate. Recomp.
+- Never copy code from a repo without a compatible license (for example skate3recomp). Reading it for reference is fine.
+
+## Working rules
+
+- Work on a branch and open a PR. Docs-only changes may go straight to `main`. Never push code to `main` directly, force-push, push tags or cut releases.
+- PR and commit titles are short and imperative. Put `Closes #N` in the PR body for each issue it resolves.
+- Log each bug you find as its own labeled GitHub issue. Planned work is tracked in `roadmap.md`, not issues.
+- One agent session per checkout. Parallel sessions each use their own git worktree.
+- **Stop and ask the user before:** downloading anything game-related, copying code from an unlicensed repo, changing repo settings or visibility, or any destructive git operation.
 
 ## Gotchas
 
-- Never commit original game assets or binaries (ROMs, disc images, extracted data). Keep them local and gitignored.
-- CI (typecheck/lint + tests) must be added and set as a required check once there is code to run.
+- ReXGlue is Clang-only.
+- `tools/stfs.py` was written from public format descriptions and tested only on synthetic packages. Check it against the real package at M1. Title update (`.xexp`) handling is also deferred to M1.
+- `src/kernel_audit.cpp` lists SDK stubs taken from skate. Recomp. Extend it once this game's imports are known.
+- The repo is private on the GitHub Free plan, so `main` can't have required checks and PRs can't use auto-merge. Merge by hand once CI is green.
 
 ## Agent skills
 
@@ -41,4 +96,4 @@ Default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-f
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root (created lazily). See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
