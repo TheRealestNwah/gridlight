@@ -22,6 +22,7 @@ TBD
 
 - `CLAUDE.md` — this file (agent instructions; `AGENTS.md` points here)
 - `README.md` — project overview
+- `docs/agents/` — config read by the Matt Pocock engineering skills (issue tracker, triage labels, domain docs)
 
 ## Gotchas
 
