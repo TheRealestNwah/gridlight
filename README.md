@@ -24,7 +24,7 @@ This repository contains no game files, and none are distributed. You need the X
 
 ## Building
 
-On x64 Windows 11 with WinGet, Git and Python 3.13, from the repository root:
+On x64 Windows 11 with WinGet and Git, from the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1

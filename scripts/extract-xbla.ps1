@@ -20,14 +20,10 @@ if ($target -eq $repoRoot -or $target.StartsWith("$repoRoot\", [StringComparison
     throw 'The extracted Game files must be outside the repository.'
 }
 
-$python = (Get-Command python -CommandType Application -ErrorAction Stop).Source
-$stfs = Join-Path $repoRoot 'tools/stfs.py'
-& $python -B -I $stfs info $package
-if ($LASTEXITCODE -ne 0) { throw "The package header could not be read (exit $LASTEXITCODE)." }
-
+$sdk = & (Join-Path $PSScriptRoot 'setup-sdk.ps1')
 $staging = "$target.staging"
 if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
-& $python -B -I $stfs extract $package $staging
+& (Join-Path $sdk 'bin/rexglue.exe') vfs dump $package $staging
 if ($LASTEXITCODE -ne 0) { throw "Extraction failed (exit $LASTEXITCODE). The staging folder is $staging." }
 if (Test-Path -LiteralPath $target) {
     throw "$target already exists. Remove it to re-extract; the fresh copy is in $staging."

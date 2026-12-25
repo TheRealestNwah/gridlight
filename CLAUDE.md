@@ -9,28 +9,27 @@ A native PC port of the Xbox 360 (XBLA) Madden NFL Arcade, built by static recom
 
 ## Status
 
-M0 (tooling) is in place: the Windows toolchain scripts, the XBLA package unpacker, and CI that builds the Host without Game files. M1 (Recompiled code builds) waits on the user's own Source build being set in `local.json`.
+M0 (tooling) is in place: the Windows toolchain scripts, the XBLA package extraction script, and CI that builds the Host without Game files. M1 (Recompiled code builds) waits on the user's own Source build being set in `local.json`.
 
 ## Layout
 
 - `scripts/setup.ps1`: installs LLVM/Clang, CMake, Ninja and the VS 2022 C++ tools with Windows SDK 26100, then creates `local.json`.
 - `scripts/setup-sdk.ps1`: downloads ReXGlue SDK 0.15.0 into `build/tools/` and checks its SHA-256 and license.
 - `scripts/enter-toolchain.ps1`: loads the VS developer shell and LLVM/CMake PATH.
-- `scripts/extract-xbla.ps1`: unpacks the configured package with `tools/stfs.py` into a staging folder, then promotes it.
+- `scripts/extract-xbla.ps1`: unpacks the configured package with the SDK's `rexglue vfs dump` into a staging folder, then promotes it.
 - `scripts/build-port.ps1`: builds the Host and, with the package configured, runs codegen and builds the Port.
 - `scripts/build-tools.ps1`: builds the headless XEX inspector.
 - `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
 - `src/`: Host app (`madden_app.cpp`) and the glue to the Recompiled code (`recompiled_guest.cpp`, built only with it).
 - `config/madden.toml`: ReXGlue analysis hints, empty until M1.
-- `tools/stfs.py`: STFS (CON/LIVE/PIRS) reader with `info` and `extract`. `tools/test_stfs.py` tests it with synthetic packages.
 - `tools/inspect_xex.cpp`: headless XEX inspector.
 - `local.json.example`: template for the paths to your own package and extraction folder.
-- `.github/workflows/ci.yml`: Markdown lint, a guard against tracked Game files, PowerShell parse checks, the Python tests and a Host-only build.
+- `.github/workflows/ci.yml`: Markdown lint, a guard against tracked Game files, PowerShell parse checks, and a Host-only build.
 - `docs/agents/`: config read by the Matt Pocock engineering skills.
 
 ## Build
 
-On x64 Windows 11 with WinGet, Git and Python 3.13, from the repository root:
+On x64 Windows 11 with WinGet and Git, from the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
@@ -50,11 +49,10 @@ Without Game files, build only the Host and tools:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-port.ps1 -HostOnly
 ```
 
-## Lint and tests
+## Lint
 
 ```bash
 npx markdownlint-cli2 "**/*.md" "#build/**"
-python -B -m unittest discover -s tools -p 'test_*.py'
 ```
 
 ## Game files (most important rule)
@@ -80,7 +78,7 @@ python -B -m unittest discover -s tools -p 'test_*.py'
 ## Gotchas
 
 - ReXGlue is Clang-only, and needs Clang 22 or newer. `setup.ps1` does not upgrade an older LLVM install.
-- `tools/stfs.py` was written from public format descriptions and tested only on synthetic packages. Check it against the real package at M1. Title update (`.xexp`) handling is also deferred to M1.
+- `rexglue vfs dump` does not check package data against its stored hashes, so a damaged copy extracts without an error. Compare file hashes after transferring the package. Title update (`.xexp`) handling is also deferred to M1.
 - ReXGlue logs imports it cannot resolve. It does not list functions that are only stubbed.
 - The repo is private on the GitHub Free plan, so `main` can't have required checks and PRs can't use auto-merge. Merge by hand once CI is green.
 

@@ -19,7 +19,7 @@ Planned work before 1.0. Decisions behind it are in `docs/adr/`; terms are in `G
 
 ## Milestones
 
-- **M0** - Tooling: build setup, CI, and unpacking the player's XBLA package into Game files outside the repo. Done, except checking the unpacker against a real package (M1).
+- **M0** - Tooling: build setup, CI, and unpacking the player's XBLA package into Game files outside the repo. Done, except checking extraction of a real package (M1).
 - **M1** - Recompiled code builds.
 - **M2** - Boots to the title screen.
 - **M3** - A game reaches kickoff.

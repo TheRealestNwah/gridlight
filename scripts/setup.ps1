@@ -60,5 +60,4 @@ if (-not (Test-Path -LiteralPath $localConfig)) {
     Copy-Item -LiteralPath (Join-Path $repoRoot 'local.json.example') -Destination $localConfig
     Write-Host "Fill in the package and extraction paths in $localConfig."
 }
-Write-Host 'Install Python 3.13 if missing; tools/stfs.py extracts the XBLA package.'
 Write-Host 'Open a new terminal and follow the PATH verification steps in CLAUDE.md.'
