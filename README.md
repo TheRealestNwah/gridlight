@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="Madden Arcade Recomp" width="520">
+</p>
+
 # Madden NFL Arcade PC Port
 
 [![CI](https://github.com/TheRealestNwah/madden-nfl-arcade-pc-port/actions/workflows/ci.yml/badge.svg)](https://github.com/TheRealestNwah/madden-nfl-arcade-pc-port/actions/workflows/ci.yml)
