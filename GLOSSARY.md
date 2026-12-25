@@ -1,6 +1,6 @@
-# Madden NFL Arcade PC Port
+# Gridlight
 
-A native PC port of Madden NFL Arcade (EA, 2009), built from the Xbox 360 Xbox Live Arcade release.
+Gridlight is an unofficial native PC port of Madden NFL Arcade (EA, 2009), built from the Xbox 360 Xbox Live Arcade release.
 
 ## Game
 
