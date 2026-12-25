@@ -8,7 +8,7 @@ Planned work before 1.0. Decisions behind it are in `docs/adr/`; terms are in `G
 - Players supply Game files from their own copy; the repo never contains or distributes them.
 - Faithful phase first (720p, 30 fps, same menus), then an Enhancement phase (higher resolutions, widescreen UI, unlocked frame rate, remappable controls).
 - Online play disabled ([ADR-0002](docs/adr/0002-no-online-play.md)); Local multiplayer kept.
-- Static recompilation with ReXGlue 0.10.1, build setup copied from skate-recomp ([ADR-0003](docs/adr/0003-static-recompilation-with-rexglue.md)).
+- Static recompilation with ReXGlue 0.15.0, build setup copied from skate-recomp ([ADR-0003](docs/adr/0003-static-recompilation-with-rexglue.md)).
 - Reference: the Source build in Xenia Canary; the PS3 release in RPCS3 as a secondary check.
 - Controls: gamepads first, enough controllers for the original's Local multiplayer; fixed keyboard preset; remapping in the Enhancement phase.
 - Recompiled code is regenerated from the player's dump and never committed ([ADR-0004](docs/adr/0004-recompiled-code-is-never-committed.md)). Repo code is MIT.

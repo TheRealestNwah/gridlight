@@ -1,34 +1,16 @@
-#include <memory>
+#include <rex/app/title_app.h>
+#include <rex/kernel/recompiled_module.h>
 
-#include <rex/rex_app.h>
-
-#include "kernel_audit.h"
-
-rex::PPCImageInfo MaddenGuestImage();
+// Defined in recompiled_guest.cpp, so the Host compiles without Recompiled code.
+rex::kernel::RecompiledModule& MaddenGuestModule();
 
 namespace {
 
-class MaddenApp final : public rex::ReXApp {
+class MaddenApp final : public rex::app::TitleApp {
 public:
-    explicit MaddenApp(rex::ui::WindowedAppContext& context)
-        : ReXApp(context, "maddenport", MaddenGuestImage()) {}
-
-private:
-    void OnPreSetup(rex::RuntimeConfig& config) override {
-        if (config.gpu_plugin.empty()) {
-            config.gpu_plugin = "xenos";
-        }
-    }
-
-    void OnPostLoadXexImage() override {
-        LogKernelImportCoverage(*runtime());
-    }
+    MaddenApp() : TitleApp("maddenport", MaddenGuestModule()) {}
 };
-
-std::unique_ptr<rex::ui::WindowedApp> CreateMaddenApp(rex::ui::WindowedAppContext& context) {
-    return std::make_unique<MaddenApp>(context);
-}
 
 } // namespace
 
-REX_DEFINE_APP(maddenport, CreateMaddenApp)
+REX_TITLE_APP(MaddenApp)

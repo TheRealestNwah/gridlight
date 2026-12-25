@@ -1,78 +1,100 @@
+#include <bit>
+#include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
-#include <utility>
+#include <vector>
 
-#include <rex/kernel/init.h>
-#include <rex/logging.h>
-#include <rex/runtime.h>
-#include <rex/system/user_module.h>
-#include <rex/system/xex_module.h>
+#include <rex/filesystem/file_system_factory.h>
+#include <rex/init.h>
+#include <rex/kernel/export.h>
+
+namespace {
+
+template <typename T>
+T Unwrap(rex::Result<T> result) {
+    if (!result) throw std::runtime_error(result.error().message);
+    return std::move(*result);
+}
+
+// Writes xex.tsv and the decoded image next to the XEX. Both are Game files.
+void Inspect(const std::filesystem::path& executable) {
+    auto* files = REX_FILES();
+    if (!files) throw std::runtime_error("ReXGlue has no file system module.");
+
+    std::ifstream input(executable, std::ios::binary);
+    const std::vector<uint8_t> file{std::istreambuf_iterator<char>(input), {}};
+    const auto xex = Unwrap(files->ParseXEX(file));
+    std::vector<uint8_t> image(xex->GetImageSize());
+    if (auto decoded = xex->Decode(file, image); !decoded) {
+        throw std::runtime_error(decoded.error().message);
+    }
+    const auto pe = Unwrap(files->ParsePE(image));
+    const auto base = xex->GetOptHeaderValue(rex::kernel::kXEXHeaderImageBaseAddress)
+                          .value_or(xex->GetSecurity().load_address);
+
+    const auto output = executable.parent_path() / ".inspection";
+    std::filesystem::create_directories(output);
+    std::ofstream report(output / "xex.tsv");
+    report.exceptions(std::ios::badbit | std::ios::failbit);
+    report << std::hex << "image\t" << base << '\t' << image.size() << '\t'
+           << xex->GetOptHeaderValue(rex::kernel::kXEXHeaderEntryPoint).value_or(0) << '\n';
+    for (const auto& section : pe.sections) {
+        report << "section\t" << section.name << '\t' << base + section.address << '\t'
+               << section.size << '\t' << section.flags << '\n';
+    }
+    for (const auto& library : xex->GetImports()) {
+        report << "library\t" << library.name << '\t' << library.version.value << '\t'
+               << library.min_version.value << '\n';
+        const auto kernelModule = rex::kernel::ModuleFromName(library.name);
+        for (const auto address : library.records) {
+            const size_t offset = address - base;
+            if (offset > image.size() || image.size() - offset < 4) {
+                throw std::runtime_error("An import record lies outside the image.");
+            }
+            uint32_t record;
+            std::memcpy(&record, image.data() + offset, sizeof(record));
+            record = std::byteswap(record);
+            const auto ordinal = static_cast<uint16_t>(record);
+            const auto* symbol =
+                kernelModule ? rex::kernel::FindByOrdinal(*kernelModule, ordinal) : nullptr;
+            // Record type: 0 is the address slot, 1 is the thunk.
+            report << "import\t" << library.name << '\t' << ordinal << '\t'
+                   << (symbol ? symbol->name : "unknown") << '\t' << address << '\t'
+                   << (record >> 24) << '\n';
+        }
+    }
+
+    std::ofstream decodedImage(output / "image.bin", std::ios::binary);
+    decodedImage.exceptions(std::ios::badbit | std::ios::failbit);
+    decodedImage.write(reinterpret_cast<const char*>(image.data()), image.size());
+    decodedImage.close();
+    report.close();
+    std::cout << "Wrote local inspection data to " << output << '\n';
+}
+
+} // namespace
 
 int main(int argc, char** argv) {
-    using rex::X_STATUS;
     if (argc != 2) {
         std::cerr << "Usage: inspect_xex <absolute path to extracted default.xex>\n";
         return 2;
     }
 
+    int exitCode = 0;
     try {
         const auto executable = std::filesystem::canonical(argv[1]);
-        const auto output = executable.parent_path() / ".inspection";
-        std::filesystem::create_directories(output);
-        rex::InitLogging(output / "loader.log");
-
-        rex::Runtime runtime(executable.parent_path(), output / "user", {},
-                             output / "cache", output / "metadata");
-        rex::RuntimeConfig config;
-        config.tool_mode = true;
-        config.kernel_init = rex::kernel::InitializeKernel;
-        if (runtime.Setup(std::move(config)) != X_STATUS_SUCCESS) {
-            throw std::runtime_error("ReXGlue tool-mode setup failed.");
+        if (auto started = rex::Init({.core_modules = {"rexfilesystem"}}); !started) {
+            throw std::runtime_error(started.error().message);
         }
-        if (runtime.LoadXexImage("game:\\" + executable.filename().string()) != X_STATUS_SUCCESS) {
-            throw std::runtime_error("ReXGlue could not load the disc XEX. See loader.log.");
-        }
-        const auto user_module = runtime.kernel_state()->GetExecutableModule();
-        const auto* module = user_module ? user_module->xex_module() : nullptr;
-        if (!module) {
-            throw std::runtime_error("ReXGlue did not expose the loaded XEX module.");
-        }
-
-        std::ofstream report(output / "xex.tsv");
-        report.exceptions(std::ios::badbit | std::ios::failbit);
-        report << "image\t" << std::hex << module->base_address() << '\t'
-               << module->image_size() << '\t' << module->entry_point() << '\n';
-        for (const auto& section : module->binary_sections()) {
-            report << "section\t" << section.name << '\t' << section.virtual_address << '\t'
-                   << section.virtual_size << '\t' << section.executable << '\t'
-                   << section.writable << '\n';
-        }
-        for (const auto& library : *module->import_libraries()) {
-            report << "library\t" << library.name << '\t' << library.version.value << '\t'
-                   << library.min_version.value << '\n';
-            for (const auto& imported : library.imports) {
-                const auto* symbol = runtime.export_resolver()->GetExportByOrdinal(
-                    library.name, static_cast<uint16_t>(imported.ordinal));
-                report << "import\t" << library.name << '\t' << imported.ordinal << '\t'
-                       << (symbol ? symbol->name : "unknown") << '\t'
-                       << imported.value_address << '\t' << imported.thunk_address << '\t'
-                       << (symbol ? symbol->tags : 0) << '\n';
-            }
-        }
-
-        // This decoded image is a Game file and stays next to the user's extracted XEX.
-        std::ofstream image(output / "image.bin", std::ios::binary);
-        image.exceptions(std::ios::badbit | std::ios::failbit);
-        image.write(reinterpret_cast<const char*>(runtime.virtual_membase() + module->base_address()),
-                    module->image_size());
-        image.close();
-        report.close();
-        std::cout << "Wrote local inspection data to " << output << '\n';
-        return 0;
+        Inspect(executable);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
-        return 1;
+        exitCode = 1;
     }
+    rex::Shutdown();
+    return exitCode;
 }
