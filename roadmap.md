@@ -12,7 +12,7 @@ Planned work before 1.0. Decisions behind it are in `docs/adr/`; terms are in `G
 - Reference: the Source build in Xenia Canary; the PS3 release in RPCS3 as a secondary check.
 - Controls: gamepads first, enough controllers for the original's Local multiplayer; fixed keyboard preset; remapping in the Enhancement phase.
 - Recompiled code is regenerated from the player's dump and never committed ([ADR-0004](docs/adr/0004-recompiled-code-is-never-committed.md)). Repo code is MIT.
-- Saves and settings in `%LOCALAPPDATA%\MaddenNFLArcadePC\` (portable mode via a file next to the program), in the original Xbox save format.
+- Saves and settings in `%LOCALAPPDATA%\Gridlight\` (portable mode via a file next to the program), in the original Xbox save format.
 - Achievements dropped in the Faithful phase; local tracking with unlock notifications is a possible enhancement.
 - Windows x64 first; Linux / Steam Deck later if cheap.
 - Repo stays private until the game is playable. Any public release is source only; no built binaries without the maintainer's OK each time.

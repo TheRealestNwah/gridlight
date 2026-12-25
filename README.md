@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="docs/assets/logo.png" alt="Madden Arcade Recomp" width="520">
+  <img src="docs/assets/logo.png" alt="Gridlight" width="640">
 </p>
 
-# Madden NFL Arcade PC Port
+# Gridlight
 
-[![CI](https://github.com/TheRealestNwah/madden-nfl-arcade-pc-port/actions/workflows/ci.yml/badge.svg)](https://github.com/TheRealestNwah/madden-nfl-arcade-pc-port/actions/workflows/ci.yml)
+[![CI](https://github.com/TheRealestNwah/gridlight/actions/workflows/ci.yml/badge.svg)](https://github.com/TheRealestNwah/gridlight/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A native PC port of Madden NFL Arcade (EA, 2009), built from the Xbox 360 Xbox Live Arcade release by static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
+An unofficial native PC port of Madden NFL Arcade (EA, 2009), built from the Xbox 360 Xbox Live Arcade release by static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
 
 **Status: early work in progress. There is nothing to play yet.** The build tooling is in place; the game itself has not been recompiled. See the [roadmap](roadmap.md).
 
@@ -34,7 +34,7 @@ On x64 Windows 11 with WinGet and Git, from the repository root:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 ```
 
-In the new `local.json`, set `madden.package` to your package file and `madden.extracted` to a folder outside the repository. Then:
+In the new `local.json`, set `game.package` to your package file and `game.extracted` to a folder outside the repository. Then:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\extract-xbla.ps1

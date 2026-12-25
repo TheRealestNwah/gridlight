@@ -1,5 +1,5 @@
-#include "maddenport_init.h"
+#include "gridlight_init.h"
 
-rex::kernel::RecompiledModule& MaddenGuestModule() {
+rex::kernel::RecompiledModule& GridlightGuestModule() {
     return GetRecompiledModule();
 }
