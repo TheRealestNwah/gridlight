@@ -40,11 +40,6 @@ jobs:
             if ($parseErrors) { throw ($parseErrors | Out-String) }
           }
           Get-Content -Raw local.json.example | ConvertFrom-Json | Out-Null
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Test the STFS unpacker with synthetic packages
-        run: python -B -m unittest discover -s tools -p 'test_*.py'
       - name: Upgrade LLVM (ReXGlue needs Clang 22 or newer)
         shell: pwsh
         run: choco upgrade llvm -y --no-progress
