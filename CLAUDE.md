@@ -14,13 +14,13 @@ M0 (tooling) is in place: the Windows toolchain scripts, the XBLA package unpack
 ## Layout
 
 - `scripts/setup.ps1`: installs LLVM/Clang, CMake, Ninja and the VS 2022 C++ tools with Windows SDK 26100, then creates `local.json`.
-- `scripts/setup-sdk.ps1`: downloads ReXGlue SDK 0.10.1 into `build/tools/` and checks its SHA-256 and license.
+- `scripts/setup-sdk.ps1`: downloads ReXGlue SDK 0.15.0 into `build/tools/` and checks its SHA-256 and license.
 - `scripts/enter-toolchain.ps1`: loads the VS developer shell and LLVM/CMake PATH.
 - `scripts/extract-xbla.ps1`: unpacks the configured package with `tools/stfs.py` into a staging folder, then promotes it.
 - `scripts/build-port.ps1`: builds the Host and, with the package configured, runs codegen and builds the Port.
 - `scripts/build-tools.ps1`: builds the headless XEX inspector.
 - `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
-- `src/`: Host app (`madden_app.cpp`) and the boot import audit.
+- `src/`: Host app (`madden_app.cpp`) and the glue to the Recompiled code (`recompiled_guest.cpp`, built only with it).
 - `config/madden.toml`: ReXGlue analysis hints, empty until M1.
 - `tools/stfs.py`: STFS (CON/LIVE/PIRS) reader with `info` and `extract`. `tools/test_stfs.py` tests it with synthetic packages.
 - `tools/inspect_xex.cpp`: headless XEX inspector.
@@ -79,9 +79,9 @@ python -B -m unittest discover -s tools -p 'test_*.py'
 
 ## Gotchas
 
-- ReXGlue is Clang-only.
+- ReXGlue is Clang-only, and needs Clang 22 or newer. `setup.ps1` does not upgrade an older LLVM install.
 - `tools/stfs.py` was written from public format descriptions and tested only on synthetic packages. Check it against the real package at M1. Title update (`.xexp`) handling is also deferred to M1.
-- `src/kernel_audit.cpp` lists SDK stubs taken from skate. Recomp. Extend it once this game's imports are known.
+- ReXGlue logs imports it cannot resolve. It does not list functions that are only stubbed.
 - The repo is private on the GitHub Free plan, so `main` can't have required checks and PRs can't use auto-merge. Merge by hand once CI is green.
 
 ## Agent skills

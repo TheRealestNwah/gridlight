@@ -21,25 +21,26 @@ if (-not (Test-Path -LiteralPath (Join-Path $game 'default.xex'))) {
 $boot = (New-Item -ItemType Directory -Path (Join-Path $repoRoot 'build/boot') -Force).FullName
 $log = Join-Path $boot ('boot-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '.log')
 $portArguments = @(
-    '--game_data_root', "`"$game`"",
-    '--user_data_root', "`"$boot\user`"",
-    '--update_data_root', "`"$boot\updates`"",
-    '--cache_root', "`"$boot\cache`"",
-    "--render_target_path_d3d12=$RenderTargetPath",
-    '--log_file', "`"$log`"",
-    '--log_level', 'debug',
-    '--log_flush_interval', '1'
+    '--title.game_root', "`"$game`"",
+    '--app.user_root', "`"$boot\user`"",
+    '--title.update_root', "`"$boot\updates`"",
+    '--app.cache_root', "`"$boot\cache`"",
+    "--gpu.d3d12.render_target_path=$RenderTargetPath",
+    '--app.log_root', "`"$boot`"",
+    '--log.file_name', (Split-Path -Leaf $log),
+    '--log.level', 'debug',
+    '--log.flush_interval', '1'
 )
 if ($Keyboard) {
     # Menu navigation only; football controls are mapped at M3.
     $portArguments += @(
-        '--mnk_mode=true',
-        '--keybind_a=Space',
-        '--keybind_b=Backspace',
-        '--keybind_dpad_up=Up',
-        '--keybind_dpad_down=Down',
-        '--keybind_dpad_left=Left',
-        '--keybind_dpad_right=Right'
+        '--hid.mnk_mode=true',
+        '--hid.keybind_a=Space',
+        '--hid.keybind_b=Backspace',
+        '--hid.keybind_dpad_up=Up',
+        '--hid.keybind_dpad_down=Down',
+        '--hid.keybind_dpad_left=Left',
+        '--hid.keybind_dpad_right=Right'
     )
 }
 Write-Host "Boot log is $log."

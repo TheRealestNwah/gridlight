@@ -36,7 +36,7 @@ if (-not $HostOnly) {
     $manifestContents = @"
 [project]
 name = "maddenport"
-sdk_version = "0.10.1"
+sdk_version = "0.15.0"
 game_root = $gamePath
 
 [entrypoint]

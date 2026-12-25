@@ -1,5 +1,5 @@
 #include "maddenport_init.h"
 
-rex::PPCImageInfo MaddenGuestImage() {
-    return PPCImageConfig;
+rex::kernel::RecompiledModule& MaddenGuestModule() {
+    return GetRecompiledModule();
 }
