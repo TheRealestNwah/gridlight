@@ -8,10 +8,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $Config) { $Config = Join-Path $repoRoot 'local.json' }
-$settings = (Get-Content -Raw -LiteralPath $Config | ConvertFrom-Json).madden
+$settings = (Get-Content -Raw -LiteralPath $Config | ConvertFrom-Json).game
 foreach ($name in 'package', 'extracted') {
     if (-not $settings.$name -or -not [IO.Path]::IsPathRooted($settings.$name)) {
-        throw "Set an absolute madden.$name path in local.json."
+        throw "Set an absolute game.$name path in local.json."
     }
 }
 $package = (Get-Item -LiteralPath $settings.package).FullName

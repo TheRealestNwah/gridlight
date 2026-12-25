@@ -1,6 +1,6 @@
-# Madden NFL Arcade PC Port
+# Gridlight
 
-A native PC port of the Xbox 360 (XBLA) Madden NFL Arcade, built by static recompilation with the ReXGlue SDK. Codex reads this file too (through `AGENTS.md`), so it holds the rules for every agent.
+Gridlight is an unofficial native PC port of the Xbox 360 (XBLA) Madden NFL Arcade, built by static recompilation with the ReXGlue SDK. Codex reads this file too (through `AGENTS.md`), so it holds the rules for every agent.
 
 - `README.md`: the pitch.
 - `roadmap.md`: milestones M0–M6 to 1.0. Keep it current as work lands.
@@ -20,8 +20,8 @@ M0 (tooling) is in place: the Windows toolchain scripts, the XBLA package extrac
 - `scripts/build-port.ps1`: builds the Host and, with the package configured, runs codegen and builds the Port.
 - `scripts/build-tools.ps1`: builds the headless XEX inspector.
 - `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
-- `src/`: Host app (`madden_app.cpp`) and the glue to the Recompiled code (`recompiled_guest.cpp`, built only with it).
-- `config/madden.toml`: ReXGlue analysis hints, empty until M1.
+- `src/`: Host app (`gridlight_app.cpp`) and the glue to the Recompiled code (`recompiled_guest.cpp`, built only with it).
+- `config/gridlight.toml`: ReXGlue analysis hints, empty until M1.
 - `tools/inspect_xex.cpp`: headless XEX inspector.
 - `local.json.example`: template for the paths to your own package and extraction folder.
 - `.github/workflows/ci.yml`: Markdown lint, a guard against tracked Game files, PowerShell parse checks, and a Host-only build.
@@ -35,7 +35,7 @@ On x64 Windows 11 with WinGet and Git, from the repository root:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 ```
 
-Edit `local.json`: set `madden.package` to your XBLA package file (a 40-hex-character file name from the console's `Content\0000000000000000\<title ID>\000D0000\` folder) and `madden.extracted` to a folder outside the checkout. Then:
+Edit `local.json`: set `game.package` to your XBLA package file (a 40-hex-character file name from the console's `Content\0000000000000000\<title ID>\000D0000\` folder) and `game.extracted` to a folder outside the checkout. Then:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\extract-xbla.ps1

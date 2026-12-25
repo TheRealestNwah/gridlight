@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(madden_research_tools LANGUAGES CXX)
+project(gridlight_research_tools LANGUAGES CXX)
 
 find_package(rexglue 0.15.0 EXACT CONFIG REQUIRED)
 add_executable(inspect_xex inspect_xex.cpp)

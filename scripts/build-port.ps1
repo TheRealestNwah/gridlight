@@ -15,10 +15,10 @@ if (-not $HostOnly) {
     $buildDirectory = Join-Path $repoRoot 'build/port'
     $configPath = Join-Path $repoRoot 'local.json'
     $config = Get-Content -Raw -LiteralPath $configPath | ConvertFrom-Json
-    if (-not [IO.Path]::IsPathRooted($config.madden.extracted)) {
-        throw 'Set an absolute madden.extracted path in local.json.'
+    if (-not [IO.Path]::IsPathRooted($config.game.extracted)) {
+        throw 'Set an absolute game.extracted path in local.json.'
     }
-    $gameRoot = [IO.Path]::GetFullPath($config.madden.extracted).TrimEnd('\', '/')
+    $gameRoot = [IO.Path]::GetFullPath($config.game.extracted).TrimEnd('\', '/')
     if ($gameRoot -eq $repoRoot -or $gameRoot.StartsWith("$repoRoot\", [StringComparison]::OrdinalIgnoreCase)) {
         throw 'The extracted Game files must be outside the repository.'
     }
@@ -29,13 +29,13 @@ if (-not $HostOnly) {
     # The Source build's XEX hash gets pinned here once M1 confirms the user's dump.
     $codegenDirectory = Join-Path $repoRoot 'build/recomp'
     New-Item -ItemType Directory -Path $codegenDirectory -Force | Out-Null
-    $manifest = Join-Path $codegenDirectory 'maddenport_manifest.toml'
+    $manifest = Join-Path $codegenDirectory 'gridlight_manifest.toml'
     $gamePath = ConvertTo-Json -InputObject ($gameRoot.Replace('\', '/')) -Compress
     $xexPath = ConvertTo-Json -InputObject ($xex.Replace('\', '/')) -Compress
-    $hints = ConvertTo-Json -InputObject ((Join-Path $repoRoot 'config/madden.toml').Replace('\', '/')) -Compress
+    $hints = ConvertTo-Json -InputObject ((Join-Path $repoRoot 'config/gridlight.toml').Replace('\', '/')) -Compress
     $manifestContents = @"
 [project]
-name = "maddenport"
+name = "gridlight"
 sdk_version = "0.15.0"
 game_root = $gamePath
 
@@ -53,7 +53,7 @@ includes = [$hints]
 }
 
 & cmake -S $repoRoot -B $buildDirectory -G Ninja -DCMAKE_BUILD_TYPE=Release `
-    -DCMAKE_CXX_COMPILER=clang++ "-DCMAKE_PREFIX_PATH=$sdk" "-DMADDEN_GENERATED_DIR=$generated"
+    -DCMAKE_CXX_COMPILER=clang++ "-DCMAKE_PREFIX_PATH=$sdk" "-DGRIDLIGHT_GENERATED_DIR=$generated"
 if ($LASTEXITCODE -ne 0) {
     throw "CMake configuration failed (exit $LASTEXITCODE)."
 }

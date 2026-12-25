@@ -8,12 +8,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$port = Join-Path $repoRoot 'build/port/maddenport.exe'
+$port = Join-Path $repoRoot 'build/port/gridlight.exe'
 if (-not (Test-Path -LiteralPath $port)) {
     throw 'Build the Port with scripts/build-port.ps1 first.'
 }
 $config = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'local.json') | ConvertFrom-Json
-$game = (Get-Item -LiteralPath $config.madden.extracted).FullName
+$game = (Get-Item -LiteralPath $config.game.extracted).FullName
 if (-not (Test-Path -LiteralPath (Join-Path $game 'default.xex'))) {
     throw 'Run scripts/extract-xbla.ps1 before launching the Port.'
 }
