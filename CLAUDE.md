@@ -9,7 +9,7 @@ Gridlight is an unofficial native PC port of the Xbox 360 (XBLA) Madden NFL Arca
 
 ## Status
 
-M0 to M2 are done: the Port builds from the user's package and boots to the title screen. M3 (a game reaches kickoff) is next. The Source build has no title update, and no record of one was found (searched 2026-12-26). The June 2010 roster update was separate: the game downloaded it from EA when joining an online match.
+M0 to M3 are done: the Port builds from the user's package, boots, and was played for two drives. M4 (a full, stable game with Local multiplayer) is next. The Source build has no title update, and no record of one was found (searched 2026-12-26). The June 2010 roster update was separate: the game downloaded it from EA when joining an online match.
 
 ## Layout
 
@@ -77,6 +77,8 @@ npx markdownlint-cli2 "**/*.md" "#build/**"
 
 ## Gotchas
 
+- The package holds both the trial and the full game, and its license decides which one runs. The Port runs from extracted files, so `run-port.ps1` reads the license from the package and passes it as `kernel.license_mask`. Never hardcode a full license.
+- The boot log has a `frame rate` line every second.
 - The game is two modules: `default.xex` is a small launcher, and the game code is in `Arcadegame.dll` (also an XEX). Both are recompiled, the second into `gridlight_Arcadegame.dll`. `build-port.ps1` pins the SHA-256 of both.
 - The game quits at boot unless `\Device\cache1` is writable. `gridlight_app.cpp` mounts it in memory.
 - ReXGlue is Clang-only, and needs Clang 22 or newer. `setup.ps1` does not upgrade an older LLVM install.
