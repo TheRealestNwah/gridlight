@@ -1,2 +1,2 @@
 # ReXGlue analysis hints for Gridlight's Source build.
-# Empty until the first codegen pass (M1) shows which hints are needed.
+# Empty: codegen analyses both modules cleanly without hints.

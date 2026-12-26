@@ -19,9 +19,9 @@ Planned work before 1.0. Decisions behind it are in `docs/adr/`; terms are in `G
 
 ## Milestones
 
-- **M0** - Tooling: build setup, CI, and unpacking the player's XBLA package into Game files outside the repo. Done, except checking extraction of a real package (M1).
-- **M1** - Recompiled code builds.
-- **M2** - Boots to the title screen.
+- **M0** - Tooling: build setup, CI, and unpacking the player's XBLA package into Game files outside the repo. Done.
+- **M1** - Recompiled code builds. Done, without a title update.
+- **M2** - Boots to the title screen. Done.
 - **M3** - A game reaches kickoff.
 - **M4** - A full game plays through and is stable, including Local multiplayer.
 - **M5** - Native renderer (optional: only if ReXGlue's GPU backend falls short).
