@@ -9,7 +9,7 @@ Gridlight is an unofficial native PC port of the Xbox 360 (XBLA) Madden NFL Arca
 
 ## Status
 
-M0 to M2 are done: the Port builds from the user's package and boots to the title screen. M3 (a game reaches kickoff) is next. The Source build has no title update; whether one exists is still open.
+M0 to M2 are done: the Port builds from the user's package and boots to the title screen. M3 (a game reaches kickoff) is next. The Source build has no title update, and no record of one was found (searched 2026-12-26). The June 2010 roster update was separate: the game downloaded it from EA when joining an online match.
 
 ## Layout
 
