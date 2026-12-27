@@ -18,6 +18,8 @@ M0 to M3 are done: the Port builds from the user's package, boots, and was playe
 - `scripts/enter-toolchain.ps1`: loads the VS developer shell and LLVM/CMake PATH.
 - `scripts/extract-xbla.ps1`: unpacks the configured package with the SDK's `rexglue vfs dump` into a staging folder, then promotes it.
 - `scripts/build-port.ps1`: builds the Host and, with the package configured, runs codegen and builds the Port.
+- `scripts/build-drivers.ps1`: builds ReXGlue's D3D12 and Vulkan drivers from pinned source with the fixes in `patches/`. `build-port.ps1` runs it and copies the drivers into `build/port/`.
+- `patches/`: fixes to ReXGlue that no release has.
 - `scripts/build-tools.ps1`: builds the headless XEX inspector.
 - `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
 - `src/test_pad.cpp`: virtual gamepad for tests, off unless `GRIDLIGHT_TEST_PAD` is set (see Testing).
@@ -91,6 +93,7 @@ npx markdownlint-cli2 "**/*.md" "#build/**"
 - The game quits at boot unless `\Device\cache1` is writable. `gridlight_app.cpp` mounts it in memory.
 - ReXGlue is Clang-only, and needs Clang 22 or newer. `setup.ps1` does not upgrade an older LLVM install.
 - `rexglue vfs dump` does not check package data against its stored hashes, so a damaged copy extracts without an error. Compare file hashes after transferring the package. `build-port.ps1` catches damage to the two executables only. Title update (`.xexp`) handling is not written.
+- Players' jersey digits are wrong at a distance with ReXGlue's own driver DLLs (rexglue-sdk#543, still in 0.16.1). `patches/rexglue-stacked-mips.patch` fixes it. When upgrading ReXGlue, check whether the patch is still needed, and update the commit in `build-drivers.ps1`.
 - ReXGlue logs imports it cannot resolve. It does not list functions that are only stubbed.
 - The repo is private on the GitHub Free plan, so `main` can't have required checks and PRs can't use auto-merge. Merge by hand once CI is green.
 
