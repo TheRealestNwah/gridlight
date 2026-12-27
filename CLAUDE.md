@@ -9,7 +9,7 @@ Gridlight is an unofficial native PC port of the Xbox 360 (XBLA) Madden NFL Arca
 
 ## Status
 
-M0 (tooling) is in place: the Windows toolchain scripts, the XBLA package extraction script, and CI that builds the Host without Game files. M1 (Recompiled code builds) waits on the user's own Source build being set in `local.json`.
+M0 to M3 are done: the Port builds from the user's package, boots, and was played for two drives. M4 (a full, stable game with Local multiplayer) is next. The Source build has no title update, and no record of one was found (searched 2026-12-26). The June 2010 roster update was separate: the game downloaded it from EA when joining an online match.
 
 ## Layout
 
@@ -21,7 +21,7 @@ M0 (tooling) is in place: the Windows toolchain scripts, the XBLA package extrac
 - `scripts/build-tools.ps1`: builds the headless XEX inspector.
 - `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
 - `src/`: Host app (`gridlight_app.cpp`) and the glue to the Recompiled code (`recompiled_guest.cpp`, built only with it).
-- `config/gridlight.toml`: ReXGlue analysis hints, empty until M1.
+- `config/gridlight.toml`: ReXGlue analysis hints, empty because none are needed so far.
 - `tools/inspect_xex.cpp`: headless XEX inspector.
 - `local.json.example`: template for the paths to your own package and extraction folder.
 - `.github/workflows/ci.yml`: Markdown lint, a guard against tracked Game files, PowerShell parse checks, and a Host-only build.
@@ -77,8 +77,12 @@ npx markdownlint-cli2 "**/*.md" "#build/**"
 
 ## Gotchas
 
+- The package holds both the trial and the full game, and its license decides which one runs. The Port runs from extracted files, so `run-port.ps1` reads the license from the package and passes it as `kernel.license_mask`. Never hardcode a full license.
+- The boot log has a `frame rate` line every second.
+- The game is two modules: `default.xex` is a small launcher, and the game code is in `Arcadegame.dll` (also an XEX). Both are recompiled, the second into `gridlight_Arcadegame.dll`. `build-port.ps1` pins the SHA-256 of both.
+- The game quits at boot unless `\Device\cache1` is writable. `gridlight_app.cpp` mounts it in memory.
 - ReXGlue is Clang-only, and needs Clang 22 or newer. `setup.ps1` does not upgrade an older LLVM install.
-- `rexglue vfs dump` does not check package data against its stored hashes, so a damaged copy extracts without an error. Compare file hashes after transferring the package. Title update (`.xexp`) handling is also deferred to M1.
+- `rexglue vfs dump` does not check package data against its stored hashes, so a damaged copy extracts without an error. Compare file hashes after transferring the package. `build-port.ps1` catches damage to the two executables only. Title update (`.xexp`) handling is not written.
 - ReXGlue logs imports it cannot resolve. It does not list functions that are only stubbed.
 - The repo is private on the GitHub Free plan, so `main` can't have required checks and PRs can't use auto-merge. Merge by hand once CI is green.
 
