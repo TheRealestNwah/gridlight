@@ -1,3 +1,5 @@
+#include "test_pad.h"
+
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -50,14 +52,21 @@ protected:
             .type = rex::filesystem::ProviderType::kMemory,
             .flags = rex::filesystem::MountFlags::kWritable,
         });
-        if (mounted) frameRateLog_ = std::jthread(LogFrameRate);
+        if (mounted) {
+            frameRateLog_ = std::jthread(LogFrameRate);
+            testPad_ = std::jthread(RunTestPad);
+        }
         return mounted;
     }
 
-    void OnTitleUnload(rex::kernel::TitleRuntime&) override { frameRateLog_ = {}; }
+    void OnTitleUnload(rex::kernel::TitleRuntime&) override {
+        frameRateLog_ = {};
+        testPad_ = {};
+    }
 
 private:
     std::jthread frameRateLog_;
+    std::jthread testPad_;
 };
 
 } // namespace
