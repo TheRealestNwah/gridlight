@@ -8,9 +8,12 @@ endif()
 find_package(rexglue 0.15.0 EXACT CONFIG REQUIRED)
 add_subdirectory(tools)
 
-add_library(gridlight_host OBJECT src/gridlight_app.cpp)
+add_library(gridlight_host OBJECT src/gridlight_app.cpp src/test_pad.cpp)
 target_compile_features(gridlight_host PRIVATE cxx_std_23)
 target_link_libraries(gridlight_host PRIVATE rex::sdk)
+# The test pad uses the SDL that ships with ReXGlue.
+get_filename_component(rexglueLibDir "${rexglue_DIR}/../.." ABSOLUTE)
+target_link_libraries(gridlight_host PUBLIC "${rexglueLibDir}/SDL3.lib")
 rexglue_apply_target_settings(gridlight_host)
 
 set(GRIDLIGHT_GENERATED_DIR "" CACHE PATH "Directory containing locally recompiled Madden NFL Arcade code")

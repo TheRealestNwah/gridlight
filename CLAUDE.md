@@ -20,6 +20,7 @@ M0 to M3 are done: the Port builds from the user's package, boots, and was playe
 - `scripts/build-port.ps1`: builds the Host and, with the package configured, runs codegen and builds the Port.
 - `scripts/build-tools.ps1`: builds the headless XEX inspector.
 - `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
+- `src/test_pad.cpp`: virtual gamepad for tests, off unless `GRIDLIGHT_TEST_PAD` is set (see Testing).
 - `src/`: Host app (`gridlight_app.cpp`) and the glue to the Recompiled code (`recompiled_guest.cpp`, built only with it).
 - `config/gridlight.toml`: ReXGlue analysis hints, empty because none are needed so far.
 - `tools/inspect_xex.cpp`: headless XEX inspector.
@@ -48,6 +49,12 @@ Without Game files, build only the Host and tools:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-port.ps1 -HostOnly
 ```
+
+## Testing without a person
+
+Set `GRIDLIGHT_TEST_PAD` to a text file's path and start the Port with `--hid.background_input=true --hid.shared_pads=true`. The Port presses what the file says and follows lines added while it runs, so the window needs no focus. Each line is a duration in milliseconds and the inputs to hold (`150 start`, `120 a`, `800 -lefty`), or only a duration to wait. The title screen takes input about 17 seconds after launch, and pressing A repeatedly from there starts a match.
+
+Give test windows a clear `--ui.title`, their own `--app.user_root` and `--app.cache_root`, and never start or stop the Port while the user is playing.
 
 ## Lint
 
