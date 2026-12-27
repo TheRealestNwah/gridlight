@@ -1,0 +1,18 @@
+diff --git a/src/xenos/texture_layout.cpp b/src/xenos/texture_layout.cpp
+index 5c8a43c..907922e 100644
+--- a/src/xenos/texture_layout.cpp
++++ b/src/xenos/texture_layout.cpp
+@@ -339,7 +339,12 @@ GuestTextureLayout GetGuestTextureLayout(xenos::DataDimension dimension,
+       layout.mip_offsets_bytes[level] = mip_offset_bytes;
+       layout.mips_total_extent_bytes = std::max(
+           layout.mips_total_extent_bytes, mip_offset_bytes + level_layout.level_data_extent_bytes);
+-      mip_offset_bytes += level_layout.array_layer_stride_bytes * layout.array_size;
++      // Each mip level of a stacked texture reserves its layer count rounded up to 4.
++      const u32 reserved_layers =
++          dimension == xenos::DataDimension::k2DOrStacked && layout.array_size > 1
++              ? rex::RoundUpPow2(layout.array_size, xenos::kTextureTileDepth)
++              : layout.array_size;
++      mip_offset_bytes += level_layout.array_layer_stride_bytes * reserved_layers;
+     }
+   }
+ 

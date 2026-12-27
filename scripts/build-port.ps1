@@ -78,3 +78,7 @@ if ($LASTEXITCODE -ne 0) {
 if ($LASTEXITCODE -ne 0) {
     throw "Build failed (exit $LASTEXITCODE)."
 }
+if (-not $HostOnly) {
+    $drivers = & (Join-Path $PSScriptRoot 'build-drivers.ps1') -Jobs $Jobs
+    Copy-Item -Path (Join-Path $drivers 'rexgpu-xenos-*.dll') -Destination $buildDirectory
+}
