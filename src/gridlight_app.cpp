@@ -11,6 +11,7 @@
 #include <rex/kernel/recompiled_module.h>
 #include <rex/kernel/title_runtime.h>
 #include <rex/logging/log_category.h>
+#include <rex/settings_registry.h>
 
 // Defined in recompiled_guest.cpp, so the Host compiles without Recompiled code.
 rex::kernel::RecompiledModule& GridlightGuestModule();
@@ -35,6 +36,12 @@ public:
     GridlightApp() : TitleApp("gridlight", GridlightGuestModule()) {}
 
 protected:
+    // Draw at 2560x1440 instead of the original 1280x720. Players can override it.
+    rex::Result<void> OnConfigure(rex::SettingsRegistry& settings) override {
+        if (auto set = settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_x", "2"); !set) return set;
+        return settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_y", "2");
+    }
+
     // The game links cache: to this device and quits when it can't write there.
     // ReXGlue has no device at that path.
     rex::Result<void> OnTitleLaunch(rex::kernel::TitleRuntime& title) override {
