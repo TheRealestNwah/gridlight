@@ -5,6 +5,7 @@
 #include <mutex>
 #include <stop_token>
 #include <thread>
+#include <utility>
 
 #include <rex/app/title_app.h>
 #include <rex/filesystem/file_system.h>
@@ -38,10 +39,20 @@ public:
     GridlightApp() : TitleApp("gridlight", GridlightGuestModule()) {}
 
 protected:
-    // Draw at 2560x1440 instead of the original 1280x720. Players can override it.
+    // Players can override these.
     rex::Result<void> OnConfigure(rex::SettingsRegistry& settings) override {
-        if (auto set = settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_x", "2"); !set) return set;
-        return settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_y", "2");
+        constexpr std::pair<const char*, const char*> defaults[] = {
+            // Draw at 2560x1440 instead of the original 1280x720.
+            {"gpu.resolution_scale_x", "2"},
+            {"gpu.resolution_scale_y", "2"},
+            // Pop-up dialogs draw their choices with textures ReXGlue rejects otherwise.
+            // ReXGlue 0.16 always allows them and has no such setting.
+            {"gpu.xenos.allow_invalid_fetch_constants", "true"},
+        };
+        for (const auto& [name, value] : defaults) {
+            if (auto set = settings.SetText(rex::SettingLayer::kTitle, name, value); !set) return set;
+        }
+        return {};
     }
 
     // The game links cache: to this device and quits when it can't write there.
