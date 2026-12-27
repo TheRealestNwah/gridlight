@@ -36,7 +36,7 @@ if(GRIDLIGHT_GENERATED_DIR)
 
     # The game code is a title DLL; the module registry loads it by this target name.
     include("${GRIDLIGHT_GENERATED_DIR}/../arcadegame/sources.cmake")
-    add_library(gridlight_Arcadegame SHARED ${GENERATED_SOURCES})
+    add_library(gridlight_Arcadegame SHARED ${GENERATED_SOURCES} src/game_hooks.cpp)
     target_compile_features(gridlight_Arcadegame PRIVATE cxx_std_23)
     target_include_directories(gridlight_Arcadegame PRIVATE "${GRIDLIGHT_GENERATED_DIR}/../arcadegame")
     target_link_libraries(gridlight_Arcadegame PRIVATE rex::sdk)

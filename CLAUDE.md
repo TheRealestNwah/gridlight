@@ -22,6 +22,7 @@ M0 to M3 are done: the Port builds from the user's package, boots, and was playe
 - `patches/`: fixes to ReXGlue that no release has.
 - `scripts/build-tools.ps1`: builds the headless XEX inspector.
 - `scripts/run-port.ps1`: starts the Port and writes a boot log under `build/boot/`.
+- `src/game_hooks.cpp`: replacements for game functions, built into the game DLL (ReXGlue's `REX_DETOUR` and similar).
 - `src/test_pad.cpp`: virtual gamepad for tests, off unless `GRIDLIGHT_TEST_PAD` is set (see Testing).
 - `src/`: Host app (`gridlight_app.cpp`) and the glue to the Recompiled code (`recompiled_guest.cpp`, built only with it).
 - `config/gridlight.toml`: ReXGlue analysis hints, empty because none are needed so far.
@@ -93,6 +94,7 @@ npx markdownlint-cli2 "**/*.md" "#build/**"
 - The game quits at boot unless `\Device\cache1` is writable. `gridlight_app.cpp` mounts it in memory.
 - ReXGlue is Clang-only, and needs Clang 22 or newer. `setup.ps1` does not upgrade an older LLVM install.
 - `rexglue vfs dump` does not check package data against its stored hashes, so a damaged copy extracts without an error. Compare file hashes after transferring the package. `build-port.ps1` catches damage to the two executables only. Title update (`.xexp`) handling is not written.
+- The game runs as jobs, each with its own rate (set by `sub_88A2F4E8`): two at 60, one at 30, and drawing at 30 in menus and loading or 65 in a match. Drawing gets the real time since its last frame. `game_hooks.cpp` raises only the 65. Raising the 30 makes the "How to Play" page before a match never appear.
 - Players' jersey digits are wrong at a distance with ReXGlue's own driver DLLs (rexglue-sdk#543, still in 0.16.1). `patches/rexglue-stacked-mips.patch` fixes it. When upgrading ReXGlue, check whether the patch is still needed, and update the commit in `build-drivers.ps1`.
 - ReXGlue logs imports it cannot resolve. It does not list functions that are only stubbed.
 - The repo is private on the GitHub Free plan, so `main` can't have required checks and PRs can't use auto-merge. Merge by hand once CI is green.
