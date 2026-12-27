@@ -79,7 +79,6 @@ npx markdownlint-cli2 "**/*.md" "#build/**"
 
 - The package holds both the trial and the full game, and its license decides which one runs. The Port runs from extracted files, so `run-port.ps1` reads the license from the package and passes it as `kernel.license_mask`. Never hardcode a full license.
 - The boot log has a `frame rate` line every second.
-- Left alone at the title screen, the game plays a demo match after about 25 seconds, which is enough to check graphics without input.
 - The Host draws at 2x (2560x1440). Override with `--gpu.resolution_scale_x` and `--gpu.resolution_scale_y`.
 - The game is two modules: `default.xex` is a small launcher, and the game code is in `Arcadegame.dll` (also an XEX). Both are recompiled, the second into `gridlight_Arcadegame.dll`. `build-port.ps1` pins the SHA-256 of both.
 - The game quits at boot unless `\Device\cache1` is writable. `gridlight_app.cpp` mounts it in memory.
