@@ -45,6 +45,9 @@ protected:
             // Draw at 2560x1440 instead of the original 1280x720.
             {"gpu.resolution_scale_x", "2"},
             {"gpu.resolution_scale_y", "2"},
+            // Between plays the game shows a frame every second vblank, so 240 Hz allows 120 fps
+            // there. game_hooks.cpp raises the game's own limit.
+            {"gpu.vblank_rate", "240"},
             // Pop-up dialogs draw their choices with textures ReXGlue rejects otherwise.
             // ReXGlue 0.16 always allows them and has no such setting.
             {"gpu.xenos.allow_invalid_fetch_constants", "true"},

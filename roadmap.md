@@ -6,7 +6,7 @@ Planned work before 1.0. Decisions behind it are in `docs/adr/`; terms are in `G
 
 - Native port of the Xbox 360 XBLA release with its final title update ([ADR-0001](docs/adr/0001-port-the-xbox-360-build.md)).
 - Players supply Game files from their own copy; the repo never contains or distributes them.
-- Faithful phase first (original frame rate: 60 fps during plays, 30 fps in menus and between plays; same menus), then an Enhancement phase (widescreen UI, 120 fps or unlocked frame rate everywhere, remappable controls). Higher resolution was moved up: the Port draws at 2560x1440 by default.
+- Faithful phase first (original frame rate: 60 fps during plays, 30 fps in menus and between plays; same menus), then an Enhancement phase (widescreen UI, 120 fps or unlocked frame rate everywhere, remappable controls). Higher resolution and 120 fps in matches were moved up: the Port draws at 2560x1440 by default, and matches run at about 120 fps. Menus still run at 30.
 - Online play disabled ([ADR-0002](docs/adr/0002-no-online-play.md)); Local multiplayer kept.
 - Static recompilation with ReXGlue 0.15.0, build setup copied from skate-recomp ([ADR-0003](docs/adr/0003-static-recompilation-with-rexglue.md)).
 - Reference: the Source build in Xenia Canary; the PS3 release in RPCS3 as a secondary check.
