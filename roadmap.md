@@ -15,7 +15,7 @@ Planned work before 1.0. Decisions behind it are in `docs/adr/`; terms are in `G
 - Saves and settings in `%LOCALAPPDATA%\Gridlight\` (portable mode via a file next to the program), in the original Xbox save format.
 - Achievements dropped in the Faithful phase; local tracking with unlock notifications is a possible enhancement.
 - Windows x64 first; Linux / Steam Deck later if cheap.
-- Repo stays private until the game is playable. Any public release is source only; no built binaries without the maintainer's OK each time.
+- The repo is public and source only; no built binaries without the maintainer's OK each time.
 
 ## Milestones
 

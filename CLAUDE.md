@@ -97,7 +97,7 @@ npx markdownlint-cli2 "**/*.md" "#build/**"
 - The game runs as jobs, each with its own rate (set by `sub_88A2F4E8`): two at 60, one at 30, and drawing at 30 in menus and loading or 65 in a match. Drawing gets the real time since its last frame. `game_hooks.cpp` raises only the 65. Raising the 30 makes the "How to Play" page before a match never appear.
 - Players' jersey digits are wrong at a distance with ReXGlue's own driver DLLs (rexglue-sdk#543, still in 0.16.1). `patches/rexglue-stacked-mips.patch` fixes it. When upgrading ReXGlue, check whether the patch is still needed, and update the commit in `build-drivers.ps1`.
 - ReXGlue logs imports it cannot resolve. It does not list functions that are only stubbed.
-- The repo is private on the GitHub Free plan, so `main` can't have required checks and PRs can't use auto-merge. Merge by hand once CI is green.
+- `main` has no required checks yet, so auto-merge would not wait for CI. Merge by hand once CI is green.
 
 ## Agent skills
 
