@@ -9,7 +9,7 @@
 
 An unofficial native PC port of Madden NFL Arcade (EA, 2009), built from the Xbox 360 Xbox Live Arcade release by static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
 
-**Status: early work in progress. Not ready to play yet.** The recompiled game boots and has been played through one full game, with some wrong textures and missing menu text. See the [roadmap](roadmap.md).
+**Status: early work in progress. Not ready to play yet.** The recompiled game boots and has been played through one full game. It draws at 1440p, with matches at about 120 fps and menus at 30. See the [roadmap](roadmap.md).
 
 > **Built with AI.** This project's code, tools and documentation were written by
 > Claude, an AI model from Anthropic, directed by the maintainer.
@@ -17,8 +17,8 @@ An unofficial native PC port of Madden NFL Arcade (EA, 2009), built from the Xbo
 
 ## Plans
 
-- First, play exactly like the Xbox 360 release: 720p, 30 fps, same menus and rules.
-- Later, PC extras such as higher resolutions, widescreen UI, an unlocked frame rate and remappable controls.
+- First, play like the Xbox 360 release, with the same menus and rules.
+- Later, PC extras such as widescreen UI, 120 fps or an unlocked frame rate everywhere, and remappable controls.
 - Local multiplayer with controllers. Online play is disabled.
 - Windows x64 first.
 
